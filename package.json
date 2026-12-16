@@ -1,0 +1,13 @@
+{
+  "name": "arvind-fashion-api-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fictional e-commerce REST API lab for Postman interview practice",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
