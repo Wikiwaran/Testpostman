@@ -1,0 +1,304 @@
+{
+  "info": {
+    "_postman_id": "a8f1d5c2-3e41-4a92-9c61-6f0b1a2c5001",
+    "name": "Arvind Fashions API Lab",
+    "description": "Fictional Shopify + Shiprocket-style customer support integration. Local mock API for REST and troubleshooting practice.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Health check (no auth)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "description": "Confirm the local mock API is running. No authentication required."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health check returns 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Get customer 101",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/customers/101",
+        "description": "Retrieve fictional customer profile."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Customer request returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Customer ID is 101', function () { pm.expect(pm.response.json().data.id).to.eql('101'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Get order 5001",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/orders/5001",
+        "description": "Retrieve order details for customer 101."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Order request returns 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Order belongs to customer 101', function () { pm.expect(pm.response.json().data.customer_id).to.eql('101'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - List orders for customer 101",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/orders?customer_id=101",
+        "description": "Practise query parameters."
+      }
+    },
+    {
+      "name": "04 - Get shipment 7001",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/shipments/7001",
+        "description": "Retrieve tracking status and events."
+      }
+    },
+    {
+      "name": "05 - Find shipments for order 5001",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/shipments?order_id=5001",
+        "description": "Use an order ID to find related shipments."
+      }
+    },
+    {
+      "name": "06 - Create support ticket (valid)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"101\",\n  \"order_id\": \"5001\",\n  \"subject\": \"Order delivery update\",\n  \"description\": \"Customer asked for the latest shipment status.\",\n  \"priority\": \"normal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tickets",
+        "description": "Expected 201 Created. Save the returned ticket ID for the next request."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Ticket is created', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) { pm.environment.set('ticketId', pm.response.json().data.id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Get created ticket",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "description": "Uses ticketId saved by the create request."
+      }
+    },
+    {
+      "name": "08 - Partially update ticket",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "description": "Update only the ticket status."
+      }
+    },
+    {
+      "name": "09 - Replace ticket (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"101\",\n  \"order_id\": \"5001\",\n  \"subject\": \"Order delivery follow-up\",\n  \"description\": \"Customer requested an updated delivery estimate.\",\n  \"priority\": \"high\",\n  \"status\": \"open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "description": "Replace the editable ticket fields. PUT requires the required fields."
+      }
+    },
+    {
+      "name": "10 - Delete ticket",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}",
+        "description": "Delete the training ticket. Expected 204 No Content."
+      }
+    },
+    {
+      "name": "11 - Troubleshoot: missing token (expect 401)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{baseUrl}}/customers/101",
+        "description": "Remove authentication intentionally. Expected 401."
+      }
+    },
+    {
+      "name": "12 - Troubleshoot: invalid token (expect 401)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "invalid-token",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{baseUrl}}/customers/101",
+        "description": "Use an invalid credential intentionally. Expected 401."
+      }
+    },
+    {
+      "name": "13 - Troubleshoot: read-only token attempts write (expect 403)",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "training-token-readonly",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"101\",\n  \"subject\": \"Permission test\",\n  \"description\": \"This should be blocked for read-only access.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tickets",
+        "description": "Authenticated but not authorized to write. Expected 403."
+      }
+    },
+    {
+      "name": "14 - Troubleshoot: invalid ticket payload (expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"101\",\n  \"description\": \"Subject intentionally omitted.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tickets",
+        "description": "Required subject is missing. Expected 400."
+      }
+    },
+    {
+      "name": "15 - Troubleshoot: missing order (expect 404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/orders/5999",
+        "description": "Request a non-existent order. Expected 404."
+      }
+    }
+  ]
+}
