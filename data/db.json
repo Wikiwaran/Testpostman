@@ -1,0 +1,82 @@
+{
+  "customers": [
+    {
+      "id": "101",
+      "first_name": "Aarav",
+      "last_name": "Mehta",
+      "email": "aarav.mehta@example.test",
+      "phone": "+91-9000000101",
+      "city": "Bengaluru",
+      "preferred_channel": "email",
+      "tags": ["loyal-customer", "online"],
+      "created_at": "2025-08-14T10:15:00Z"
+    },
+    {
+      "id": "102",
+      "first_name": "Diya",
+      "last_name": "Rao",
+      "email": "diya.rao@example.test",
+      "phone": "+91-9000000102",
+      "city": "Chennai",
+      "preferred_channel": "whatsapp",
+      "tags": ["new-customer"],
+      "created_at": "2026-02-02T08:30:00Z"
+    }
+  ],
+  "orders": [
+    {
+      "id": "5001",
+      "order_number": "AF-5001",
+      "customer_id": "101",
+      "status": "fulfilled",
+      "payment_status": "paid",
+      "currency": "INR",
+      "total": 4599,
+      "items": [
+        { "sku": "AF-KURTA-01", "name": "Cotton kurta", "quantity": 1, "unit_price": 4599 }
+      ],
+      "created_at": "2026-12-10T09:00:00Z"
+    },
+    {
+      "id": "5002",
+      "order_number": "AF-5002",
+      "customer_id": "102",
+      "status": "processing",
+      "payment_status": "paid",
+      "currency": "INR",
+      "total": 2999,
+      "items": [
+        { "sku": "AF-DRESS-02", "name": "Printed dress", "quantity": 1, "unit_price": 2999 }
+      ],
+      "created_at": "2026-12-12T11:20:00Z"
+    }
+  ],
+  "shipments": [
+    {
+      "id": "7001",
+      "order_id": "5001",
+      "carrier": "Demo Express",
+      "tracking_number": "DEMO-IN-7001",
+      "status": "in_transit",
+      "estimated_delivery": "2026-12-18",
+      "last_update": "2026-12-16T07:45:00Z",
+      "tracking_events": [
+        { "status": "picked_up", "location": "Bengaluru", "timestamp": "2026-12-13T06:00:00Z" },
+        { "status": "in_transit", "location": "Hosur Hub", "timestamp": "2026-12-16T07:45:00Z" }
+      ]
+    },
+    {
+      "id": "7002",
+      "order_id": "5002",
+      "carrier": "Demo Express",
+      "tracking_number": "DEMO-IN-7002",
+      "status": "label_created",
+      "estimated_delivery": "2026-12-20",
+      "last_update": "2026-12-15T12:00:00Z",
+      "tracking_events": [
+        { "status": "label_created", "location": "Chennai", "timestamp": "2026-12-15T12:00:00Z" }
+      ]
+    }
+  ],
+  "tickets": []
+}
